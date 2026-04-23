@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import Header from '../../components/Header';
-import { Send, MessageCircle, Calendar, X, Plus } from 'lucide-react';
+import { Send, MessageCircle, Calendar, X, Plus, UtensilsCrossed, Dumbbell, Heart } from 'lucide-react';
 
 export default function Consultation() {
   const { user } = useAuth();
@@ -14,9 +14,21 @@ export default function Consultation() {
   const [bookingDoc, setBookingDoc] = useState(null);
   const [bookingForm, setBookingForm] = useState({ date: '', time: '10:00', type: 'General Consultation', notes: '' });
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [recommendations, setRecommendations] = useState([]);
   const messagesEndRef = useRef(null);
 
-  useEffect(() => { fetchDoctors(); }, []);
+  useEffect(() => {
+    fetchDoctors();
+    if (user) fetchRecommendations();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase.channel('user_recs_rt')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'recommendations', filter: `user_id=eq.${user.id}` }, () => fetchRecommendations())
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [user]);
 
   useEffect(() => {
     if (!selectedDoctor || !user) return;
@@ -42,6 +54,31 @@ export default function Consultation() {
   const fetchDoctors = async () => {
     const { data } = await supabase.from('profiles').select('*').eq('role', 'doctor').order('name');
     setDoctors(data || []);
+  };
+
+  const fetchRecommendations = async () => {
+    const { data } = await supabase
+      .from('recommendations')
+      .select('*, doctor:profiles!recommendations_doctor_id_fkey(name, specialty)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    setRecommendations(data || []);
+  };
+
+  const getRecIcon = (type) => {
+    switch (type) {
+      case 'exercise': return <Dumbbell size={22} />;
+      case 'lifestyle': return <Heart size={22} />;
+      default: return <UtensilsCrossed size={22} />;
+    }
+  };
+
+  const getRecColor = (type) => {
+    switch (type) {
+      case 'exercise': return { background: 'rgba(99,102,241,0.12)', color: 'var(--accent-primary-light)' };
+      case 'lifestyle': return { background: 'rgba(236,72,153,0.12)', color: '#ec4899' };
+      default: return { background: 'rgba(16,185,129,0.12)', color: 'var(--accent-success)' };
+    }
   };
 
   const fetchMessages = async () => {
@@ -86,6 +123,39 @@ export default function Consultation() {
       <div className="page-content">
         {!selectedDoctor ? (
           <>
+            {/* Doctor Recommendations Section */}
+            {recommendations.length > 0 && (
+              <div className="content-card" style={{ marginBottom: 24 }}>
+                <div className="content-card-header">
+                  <div>
+                    <h3>My Recommendations</h3>
+                    <div className="subtitle">Personalized plans from your doctors</div>
+                  </div>
+                </div>
+                <div className="exercise-list">
+                  {recommendations.map(rec => (
+                    <div key={rec.id} className="exercise-item">
+                      <div className="exercise-icon-box" style={getRecColor(rec.type)}>
+                        {getRecIcon(rec.type)}
+                      </div>
+                      <div className="exercise-details">
+                        <div className="exercise-name">{rec.title || rec.recommendation || 'Recommendation'}</div>
+                        <div className="exercise-meta">
+                          From: {rec.doctor?.name || 'Doctor'} · {rec.type || 'general'}
+                        </div>
+                        {rec.description && (
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>{rec.description}</div>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                        {new Date(rec.created_at).toLocaleDateString()}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div style={{ marginBottom: 24 }}>
               <h3 style={{ marginBottom: 4 }}>Available Doctors</h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Book an appointment or start a chat for personalized health guidance</p>

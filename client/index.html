@@ -3,12 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0a0a1a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="HealthTrack - Where Wellness Comes Together. Track fitness, nutrition, and consult with certified doctors." />
     <title>HealthTrack - Virtual Doctor Consultation & Fitness Tracking</title>
+    <!-- Preconnect to Google Fonts for faster loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Inline critical CSS for instant initial paint -->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: #0a0e1a; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+      #root { height: 100vh; width: 100vw; }
+      .initial-loader { display: flex; height: 100vh; align-items: center; justify-content: center; flex-direction: column; gap: 20px; color: #f1f5f9; }
+      .initial-loader .spinner { width: 48px; height: 48px; border: 5px solid rgba(255,255,255,0.05); border-bottom-color: #6366f1; border-radius: 50%; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="initial-loader"><div class="spinner"></div><p style="font-size:1.2rem;font-weight:600;letter-spacing:0.05em">Loading HealthTrack...</p></div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -42,15 +42,9 @@ export default function Signup() {
         age: form.age,
         weight: form.weight,
         height: form.height,
+        specialty: form.specialty
       });
       if (authError) throw authError;
-
-      // If doctor, update specialty
-      if (form.role === 'doctor' && form.specialty && data?.user) {
-        const { supabase } = await import('../../lib/supabase');
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        await supabase.from('profiles').update({ specialty: form.specialty }).eq('id', data.user.id);
-      }
 
       if (form.role === 'doctor') navigate('/doctor');
       else navigate('/dashboard');

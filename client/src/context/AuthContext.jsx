@@ -22,17 +22,27 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
+    let initialDone = false;
+
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
-        fetchProfile(session.user.id);
+        fetchProfile(session.user.id).finally(() => {
+          setLoading(false);
+          initialDone = true;
+        });
+      } else {
+        setLoading(false);
+        initialDone = true;
       }
-      setLoading(false);
     });
 
-    // Listen for auth changes
+    // Listen for auth changes (login/logout after initial load)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // Skip the initial event since getSession already handled it
+      if (!initialDone) return;
+      
       if (session?.user) {
         setUser(session.user);
         await fetchProfile(session.user.id);
@@ -60,21 +70,18 @@ export function AuthProvider({ children }) {
 
     if (error) return { data: null, error };
 
-    // Update profile with additional fields after signup
-    if (data.user) {
-      const profileUpdate = {
-        age: metadata.age ? parseInt(metadata.age) : null,
-        weight: metadata.weight ? parseFloat(metadata.weight) : null,
-        height: metadata.height ? parseFloat(metadata.height) : null,
-      };
+      // Update profile with additional fields after signup
+      if (data.user) {
+        const profileUpdate = {
+          age: metadata.age ? parseInt(metadata.age) : null,
+          weight: metadata.weight ? parseFloat(metadata.weight) : null,
+          height: metadata.height ? parseFloat(metadata.height) : null,
+        };
 
-      // Wait a moment for the trigger to create the profile first
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      await supabase
-        .from('profiles')
-        .update(profileUpdate)
-        .eq('id', data.user.id);
+        await supabase
+          .from('profiles')
+          .update(profileUpdate)
+          .eq('id', data.user.id);
 
       const p = await fetchProfile(data.user.id);
       return { data: { ...data, profile: p }, error: null };

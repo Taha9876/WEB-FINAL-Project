@@ -3,7 +3,8 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   Heart, LayoutDashboard, Scale, Dumbbell, Droplets, UtensilsCrossed,
-  Stethoscope, Users, BarChart3, Settings, LogOut, Shield, Menu, X
+  Stethoscope, Users, BarChart3, Settings, LogOut, Shield, Menu, X,
+  Calendar, ClipboardList
 } from 'lucide-react';
 
 const userNavItems = [
@@ -13,11 +14,13 @@ const userNavItems = [
   { to: '/water', icon: Droplets, label: 'Water Intake' },
   { to: '/meals', icon: UtensilsCrossed, label: 'Meal Plans' },
   { to: '/consultation', icon: Stethoscope, label: 'Doctor Consult' },
+  { to: '/recommendations', icon: ClipboardList, label: 'My Health Plan' },
 ];
 
 const doctorNavItems = [
   { to: '/doctor', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/doctor/patients', icon: Users, label: 'My Patients' },
+  { to: '/doctor/appointments', icon: Calendar, label: 'Appointments' },
   { to: '/doctor/chat', icon: Stethoscope, label: 'Patient Chat' },
   { to: '/doctor/recommendations', icon: UtensilsCrossed, label: 'Recommendations' },
 ];
